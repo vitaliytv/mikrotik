@@ -21,18 +21,18 @@ MIKROTIK_PASS=твій_пароль
 ## Архітектура
 
 - **Маршрутизація** — один DHCP-клієнт на `ether3` (LMT) з default-маршрутом
-  через `192.168.0.1`. Policy table `to_WAN1` лишається для VOIP-правил у
-  mangle та source-routed Netwatch probes; failover-контролера, резерву й
-  автоматичного перемикання немає. Черг (CAKE, simple queue) немає — трафік іде
-  через стандартну `ethernet-default`.
+  через `192.168.0.1` у таблиці `main`. Policy routing, mangle-правил і черг
+  (CAKE, simple queue) немає: failover-контролера, резерву й автоматичного
+  перемикання теж немає. Трафік іде через стандартну `ethernet-default`,
+  fasttrack увімкнений. Сервіси `ftp`, `telnet` і `www` вимкнені, API (`8728`)
+  дозволений лише з LAN `192.168.88.0/24`.
 - **RouterOS Netwatch** `WAN-quality-lmt-*` — п'ять monitor-only probes кожні
   15 хвилин через канал LMT: ICMP до `1.1.1.1` і `8.8.8.8`, TCP connect до
   `1.1.1.1:443` та DNS resolve `cloudflare.com` через provider resolver
   `192.168.0.1` і через `8.8.8.8`. Probes записують `sent/received`, packet
   loss, `min/avg/max RTT`, jitter, stdev, TCP connect time та DNS
-  status/answer у ротацію `wan-quality.*.txt` на диску роутера. Правило
-  `WANQUALITY route lmt` діє лише для адреси самого WAN і не зачіпає
-  forwarding LAN-клієнтів. Scheduler `WAN-quality-sync-every-5m` оновлює
+  status/answer у ротацію `wan-quality.*.txt` на диску роутера. Probes
+  використовують src-address WAN, окремого routing rule не потрібно. Scheduler `WAN-quality-sync-every-5m` оновлює
   адреси probes після DHCP lease change; source зберігається у
   `scripts/WAN-quality-sync.rsc`, а DNS probes — у `scripts/WAN-quality-dns.rsc`.
 - **DNS** — RouterOS роздає себе (`192.168.88.1`) як локальний caching
