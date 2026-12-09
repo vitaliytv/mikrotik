@@ -247,17 +247,16 @@ pub fn connect_and_login(timeout: Duration) -> Result<ApiRos, String> {
 
 // ---------- допоміжні WAN-функції ----------
 
-/// Instant rx/tx bits-per-second for both WAN interfaces: (zte_rx, zte_tx, soyea_rx, soyea_tx).
-pub fn read_traffic(api: &mut ApiRos) -> (Option<i64>, Option<i64>, Option<i64>, Option<i64>) {
-    let mut zte = None;
-    let mut soyea = None;
+/// Instant rx/tx bits-per-second for the WAN interface (ether3, LMT): (rx, tx).
+pub fn read_traffic(api: &mut ApiRos) -> (Option<i64>, Option<i64>) {
+    let mut lmt = None;
     if let Ok(rows) = api.talk(&[
         "/interface/monitor-traffic",
-        "=interface=ether1,ether3",
+        "=interface=ether3",
         "=once=",
     ]) {
         for (r, attrs) in rows {
-            if r != "!re" {
+            if r != "!re" || attrs.get("=name").map(|s| s.as_str()) != Some("ether3") {
                 continue;
             }
             let rx = attrs
@@ -268,17 +267,8 @@ pub fn read_traffic(api: &mut ApiRos) -> (Option<i64>, Option<i64>, Option<i64>,
                 .get("=tx-bits-per-second")
                 .and_then(|v| v.parse::<i64>().ok())
                 .unwrap_or(0);
-            match attrs.get("=name").map(|s| s.as_str()) {
-                Some("ether3") => zte = Some((rx, tx)),
-                Some("ether1") => soyea = Some((rx, tx)),
-                _ => {}
-            }
+            lmt = Some((rx, tx));
         }
     }
-    (
-        zte.map(|(rx, _)| rx),
-        zte.map(|(_, tx)| tx),
-        soyea.map(|(rx, _)| rx),
-        soyea.map(|(_, tx)| tx),
-    )
+    (lmt.map(|(rx, _)| rx), lmt.map(|(_, tx)| tx))
 }

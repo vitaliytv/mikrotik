@@ -13,7 +13,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "WAN Monitor — LMT vs BITE",
+        "title": "WAN Monitor — LMT",
         "width": 980,
         "height": 780
       }
