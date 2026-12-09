@@ -19,4 +19,3 @@
 }
 
 $logInterface "lmt" "ether3"
-$logInterface "bite" "ether1"
