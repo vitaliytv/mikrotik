@@ -173,7 +173,7 @@
 import { computed, defineComponent, h, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useQuasar } from "quasar";
 import { AgentDialog, AuditDialog } from "@7n/tauri-components/components";
-import { useUpdater } from "@7n/tauri-components/vue";
+import { useChangelogUpdater } from "@7n/tauri-updater/vue";
 import { useAcpAgent } from "./composables/use-acp-agent.js";
 
 const { invoke } = window.__TAURI__.core;
@@ -203,7 +203,7 @@ const PageGuide = defineComponent({
   },
 });
 
-useUpdater();
+useChangelogUpdater({ changelogUrl: "https://github.com/vitaliytv/mikrotik/releases/latest/download/changelog.json" });
 
 Chart.register(window["chartjs-plugin-annotation"]);
 
