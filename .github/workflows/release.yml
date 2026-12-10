@@ -61,6 +61,14 @@ jobs:
 
       - uses: ./.github/actions/setup-bun-deps
 
+      - name: Publish update history
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_DIR: app
+        run: |
+          bunx tauri-app-release changelog json > "$RUNNER_TEMP/changelog.json"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/changelog.json" --repo "$GITHUB_REPOSITORY" --clobber
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin

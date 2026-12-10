@@ -1,5 +1,10 @@
 mod routeros;
 
+#[tauri::command]
+fn is_dev_build() -> bool {
+    cfg!(debug_assertions)
+}
+
 use routeros::{connect_and_login, load_config, read_traffic, ApiRos};
 use regex::Regex;
 use serde::Serialize;
@@ -783,6 +788,7 @@ fn read_router_log() -> Result<String, String> {
 pub fn run() {
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_agent::init());
 
     #[cfg(desktop)]
@@ -806,6 +812,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            is_dev_build,
             read_wan_speed,
             run_wan_speed_test,
             read_wan_quality,
